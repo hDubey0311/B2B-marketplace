@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none">
+  <rect width="240" height="160" rx="16" fill="#ECEEE9"/>
+  <circle cx="176" cy="44" r="32" fill="#DCE0D6"/>
+  <!-- Folded kraft takeout box -->
+  <path d="M62 72l58-22 58 22v44l-58 14-58-14V72Z" fill="#C8A984"/>
+  <path d="M62 72l58 16 58-16v44l-58 14-58-14V72Z" fill="#D9BE9B"/>
+  <path d="M120 88v42" stroke="#A6855D" stroke-width="2"/>
+  <path d="M72 68l48-16 48 16-48 14-48-14Z" fill="#E8D4B7"/>
+  <!-- Leaf eco stamp -->
+  <path d="M148 100c8-8 16-8 18-8 0 10-8 18-18 18 0-4 0-6 0-10Z" fill="#1F5C42"/>
+  <ellipse cx="120" cy="134" rx="68" ry="7" fill="#1B241E" opacity="0.08"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none">
+  <rect width="240" height="160" rx="16" fill="#F5EEE3"/>
+  <circle cx="176" cy="46" r="32" fill="#EBDDC8"/>
+  <!-- Boule loaf -->
+  <path d="M52 112c0-28 24-48 56-48s56 20 56 48c0 8-6 12-14 12H66c-8 0-14-4-14-12Z" fill="#C48947"/>
+  <path d="M76 76c14 8 28 20 36 32M102 68c14 8 28 20 36 32M128 74c10 8 18 16 24 26" stroke="#8A5723" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Wheat sprig -->
+  <g stroke="#B8860B" stroke-width="2" stroke-linecap="round">
+    <path d="M168 120c8-30 14-56 18-76"/>
+    <ellipse cx="182" cy="56" rx="4" ry="8" transform="rotate(24 182 56)" fill="#DFB850" stroke="none"/>
+    <ellipse cx="188" cy="72" rx="4" ry="8" transform="rotate(-18 188 72)" fill="#C99D32" stroke="none"/>
+    <ellipse cx="176" cy="82" rx="4" ry="8" transform="rotate(24 176 82)" fill="#DFB850" stroke="none"/>
+    <ellipse cx="182" cy="96" rx="4" ry="8" transform="rotate(-18 182 96)" fill="#C99D32" stroke="none"/>
+  </g>
+  <ellipse cx="110" cy="128" rx="64" ry="7" fill="#1B241E" opacity="0.08"/>
+</svg>

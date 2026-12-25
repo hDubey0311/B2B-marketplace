@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none">
+  <rect width="240" height="160" rx="16" fill="#EFEAE6"/>
+  <circle cx="68" cy="44" r="32" fill="#E2D8D0"/>
+  <!-- Coffee roast bag -->
+  <rect x="64" y="48" width="58" height="72" rx="8" fill="#1B241E"/>
+  <rect x="74" y="68" width="38" height="32" rx="4" fill="#FAF8F4"/>
+  <circle cx="93" cy="84" r="8" fill="#C45A2C"/>
+  <!-- Juice / tonic bottle -->
+  <rect x="148" y="38" width="12" height="18" rx="2" fill="#C45A2C"/>
+  <path d="M138 68a16 16 0 0 1 16-16 16 16 0 0 1 16 16v46a6 6 0 0 1-6 6h-20a6 6 0 0 1-6-6V68Z" fill="#D99B26"/>
+  <rect x="142" y="78" width="24" height="24" rx="3" fill="#FAF8F4"/>
+  <path d="M148 90h12" stroke="#1F5C42" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="120" cy="128" rx="68" ry="7" fill="#1B241E" opacity="0.08"/>
+</svg>
