@@ -87,7 +87,7 @@ export function SupplierOrdersPage() {
         description="Confirm incoming orders, advance kitchen prep & dispatch status, and monitor invoice settlement."
       />
 
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="no-scrollbar mb-5 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap">
         {QUEUE_TABS.map((t) => (
           <button
             key={t || 'all'}
@@ -96,10 +96,10 @@ export function SupplierOrdersPage() {
               setStatusFilter(t);
               setPage(1);
             }}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-medium capitalize ${
+            className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium capitalize transition ${
               statusFilter === t
                 ? 'border-[#1F5C42] bg-[#1F5C42] text-white'
-                : 'border-[#E4DFD5] bg-white text-[#5A655D]'
+                : 'border-[#E4DFD5] bg-white text-[#5A655D] hover:text-[#1B241E]'
             }`}
           >
             {t || 'All'}

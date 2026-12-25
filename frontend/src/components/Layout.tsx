@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -95,7 +95,7 @@ export function TopNav() {
               <Link
                 to="/notifications"
                 aria-label="Notifications"
-                className="relative rounded-xl p-2 text-[#5A655D] transition hover:bg-[#F2EFE8] hover:text-[#1B241E]"
+                className="relative inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl p-2 text-[#5A655D] transition hover:bg-[#F2EFE8] hover:text-[#1B241E]"
               >
                 <Bell className="h-5 w-5" />
                 {(user.unread_notifications ?? 0) > 0 && (
@@ -109,7 +109,7 @@ export function TopNav() {
                 <Link
                   to="/cart"
                   aria-label={`Shopping cart with ${itemCount} items`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1F5C42] px-3 py-2 text-sm font-semibold text-[#FAF8F4] transition hover:bg-[#174732]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#1F5C42] px-3 py-2 text-sm font-semibold text-[#FAF8F4] transition hover:bg-[#174732] active:scale-[0.98] motion-reduce:active:scale-100"
                 >
                   <ShoppingCart className="h-4 w-4" />
                   <span className="hidden sm:inline">Cart</span>
@@ -131,7 +131,7 @@ export function TopNav() {
                   onClick={handleLogout}
                   title="Sign out"
                   aria-label="Sign out"
-                  className="rounded-xl border border-[#E4DFD5] bg-white p-2 text-[#5A655D] transition hover:border-[#C45A2C] hover:text-[#C45A2C]"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#E4DFD5] bg-white p-2 text-[#5A655D] transition hover:border-[#C45A2C] hover:text-[#C45A2C]"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -147,7 +147,7 @@ export function TopNav() {
               </Link>
               <Link
                 to="/register"
-                className="rounded-xl bg-[#1F5C42] px-4 py-2 text-sm font-semibold text-[#FAF8F4] transition hover:bg-[#174732]"
+                className="rounded-xl bg-[#1F5C42] px-4 py-2 text-sm font-semibold text-[#FAF8F4] transition hover:bg-[#174732] active:scale-[0.98] motion-reduce:active:scale-100"
               >
                 Get started
               </Link>
@@ -159,7 +159,7 @@ export function TopNav() {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
-            className="rounded-xl border border-[#E4DFD5] bg-white p-2 text-[#1B241E] md:hidden"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#E4DFD5] bg-white p-2 text-[#1B241E] md:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -193,7 +193,7 @@ export function TopNav() {
                 <Link to="/login" onClick={() => setMobileOpen(false)} className="rounded-xl border border-[#E4DFD5] bg-white px-3 py-2 text-center text-sm font-medium text-[#1B241E]">
                   Sign in
                 </Link>
-                <Link to="/register" onClick={() => setMobileOpen(false)} className="rounded-xl bg-[#1F5C42] px-3 py-2 text-center text-sm font-semibold text-[#FAF8F4]">
+                <Link to="/register" onClick={() => setMobileOpen(false)} className="rounded-xl bg-[#1F5C42] px-3 py-2 text-center text-sm font-semibold text-[#FAF8F4] active:scale-[0.98] motion-reduce:active:scale-100">
                   Join now
                 </Link>
               </div>
@@ -248,6 +248,20 @@ export function PortalLayout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { itemCount } = useCart();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [drawerOpen]);
 
   const restaurantLinks: SidebarLink[] = [
     { to: '/marketplace', label: 'Browse Catalog', icon: <Store className="h-4 w-4" /> },

@@ -136,7 +136,11 @@ export function AdminAnalyticsPage() {
                       {s.verification_status ? <StatusBadge status={s.verification_status} /> : '—'}
                     </td>
                     <td className="px-4 py-3.5">
-                      {s.avg_rating !== undefined ? <RatingStars rating={s.avg_rating} /> : '—'}
+                      {!s.avg_rating || s.avg_rating === 0 ? (
+                        <span className="text-xs text-[#869087]">Unrated</span>
+                      ) : (
+                        <RatingStars rating={s.avg_rating} />
+                      )}
                     </td>
                     <td className="tabular-nums px-4 py-3.5 text-right">{s.order_count ?? 0}</td>
                     <td className="tabular-nums px-5 py-3.5 text-right font-semibold text-[#1F5C42]">

@@ -212,19 +212,29 @@ export function LandingPage() {
               to={`/suppliers/${sup.id}`}
               className="editorial-card editorial-card-hover flex flex-col p-6"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="font-display truncate text-lg font-semibold text-[#1B241E]">
-                      {sup.business_name}
-                    </h3>
-                    {sup.verification_status === 'verified' && (
-                      <BadgeCheck className="h-4 w-4 shrink-0 text-[#1F5C42]" aria-label="Verified supplier" />
-                    )}
-                  </div>
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-display line-clamp-2 text-lg leading-snug font-semibold text-[#1B241E]">
+                    {sup.verification_status === 'verified' ? (() => {
+                      const words = sup.business_name.trim().split(/\s+/);
+                      const lastWord = words.pop() ?? '';
+                      return (
+                        <>
+                          {words.length > 0 ? `${words.join(' ')} ` : ''}
+                          <span className="whitespace-nowrap">
+                            {lastWord}
+                            <BadgeCheck
+                              className="ml-1 inline h-4 w-4 shrink-0 align-[-2px] text-[#1F5C42]"
+                              aria-label="Verified supplier"
+                            />
+                          </span>
+                        </>
+                      );
+                    })() : sup.business_name}
+                  </h3>
                   <p className="mt-0.5 text-xs font-medium text-[#C45A2C]">{sup.specialty}</p>
                 </div>
-                <span className="shrink-0 rounded-full bg-[#F2EFE8] px-2.5 py-1 text-[11px] font-medium text-[#5A655D]">
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-[#F2EFE8] px-2 py-0.5 text-[10px] font-semibold text-[#5A655D]">
                   {sup.base_lead_days}d lead
                 </span>
               </div>

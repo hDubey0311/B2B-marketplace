@@ -139,7 +139,7 @@ export function SupplierDashboardPage() {
 
       {/* Recent Orders + Low Stock */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="editorial-card overflow-hidden lg:col-span-7">
+        <section className="editorial-card overflow-hidden lg:col-span-8">
           <div className="flex items-center justify-between border-b border-[#E4DFD5] bg-[#FAF8F4] px-5 py-3.5">
             <h2 className="font-display text-lg font-semibold text-[#1B241E]">Recent Orders</h2>
             <Link to="/supplier/orders" className="inline-flex items-center gap-1 text-xs font-semibold text-[#1F5C42]">
@@ -150,21 +150,21 @@ export function SupplierDashboardPage() {
             <p className="p-6 text-center text-sm text-[#5A655D]">No orders yet.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[440px] text-left text-sm">
+              <table className="w-full text-left text-sm">
                 <tbody className="divide-y divide-[#ECE7DC]">
                   {data.recent_orders.slice(0, 6).map((po) => {
                     const buyerName =
                       (po as unknown as { restaurant_name?: string }).restaurant_name || po.restaurant_snapshot_name;
                     return (
                       <tr key={po.id} className="hover:bg-[#FAF8F4]">
-                        <td className="whitespace-nowrap px-4 py-3">
+                        <td className="whitespace-nowrap px-3 py-2.5 pl-5">
                           <Link to={`/orders/${po.id}`} className="tabular-nums whitespace-nowrap font-semibold text-[#1F5C42] hover:underline">
                             {po.po_number}
                           </Link>
                         </td>
-                        <td className="px-4 py-3 text-[#1B241E]">{buyerName}</td>
-                        <td className="px-4 py-3"><StatusBadge status={po.status} /></td>
-                        <td className="tabular-nums px-4 py-3 text-right font-semibold">{formatMoney(po.total_cents)}</td>
+                        <td className="max-w-[140px] truncate px-3 py-2.5 text-[#1B241E]" title={buyerName}>{buyerName}</td>
+                        <td className="whitespace-nowrap px-3 py-2.5"><StatusBadge status={po.status} /></td>
+                        <td className="tabular-nums whitespace-nowrap px-3 py-2.5 pr-5 text-right font-semibold">{formatMoney(po.total_cents)}</td>
                       </tr>
                     );
                   })}
@@ -174,7 +174,7 @@ export function SupplierDashboardPage() {
           )}
         </section>
 
-        <section className="editorial-card overflow-hidden lg:col-span-5">
+        <section className="editorial-card overflow-hidden lg:col-span-4">
           <div className="flex items-center justify-between border-b border-[#E4DFD5] bg-[#FAF8F4] px-5 py-3.5">
             <h2 className="font-display text-lg font-semibold text-[#1B241E]">Low Stock Watch</h2>
             <Link to="/supplier/catalog" className="text-xs font-semibold text-[#C45A2C] hover:underline">
@@ -186,7 +186,7 @@ export function SupplierDashboardPage() {
           ) : (
             <ul className="divide-y divide-[#ECE7DC]">
               {data.low_stock_products.slice(0, 6).map((p) => (
-                <li key={p.id} className="flex items-center justify-between px-5 py-3 text-sm">
+                <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                   <div className="min-w-0">
                     <p className="truncate font-medium text-[#1B241E]">{p.name}</p>
                     <p className="tabular-nums text-xs text-[#5A655D]">{p.sku}</p>

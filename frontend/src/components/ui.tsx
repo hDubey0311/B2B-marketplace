@@ -62,16 +62,16 @@ export function StatCard({
           : 'bg-[#F2EFE8] text-[#1B241E]';
 
   return (
-    <div className="editorial-card p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium tracking-[0.06em] text-[#5A655D] uppercase">{label}</p>
-          <p className="font-display tabular-nums mt-2 text-2xl font-semibold text-[#1B241E] sm:text-[1.75rem]">
-            {value}
-          </p>
-          {subtext && <p className="mt-1 text-xs text-[#5A655D]">{subtext}</p>}
-        </div>
-        {icon && <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconBg}`}>{icon}</div>}
+    <div className="editorial-card flex h-full flex-col p-5">
+      <div className="flex min-h-[2.25rem] items-start justify-between gap-2">
+        <p className="min-w-0 text-[11px] font-semibold tracking-[0.04em] text-[#5A655D] uppercase">{label}</p>
+        {icon && <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${iconBg}`}>{icon}</div>}
+      </div>
+      <div className="mt-3">
+        <p className="font-display tabular-nums text-2xl leading-none font-semibold text-[#1B241E] sm:text-[1.75rem]">
+          {value}
+        </p>
+        {subtext && <p className="mt-1.5 text-xs text-[#5A655D]">{subtext}</p>}
       </div>
     </div>
   );
@@ -124,7 +124,7 @@ export function ProgressBar({
       aria-valuemax={100}
       aria-label={label}
     >
-      <div className={`h-full rounded-full transition-all duration-300 ${barColor}`} style={{ width: `${pct}%` }} />
+      <div className={`h-full rounded-full transition-all duration-500 ease-out ${barColor}`} style={{ width: `${pct}%` }} />
     </div>
   );
 }

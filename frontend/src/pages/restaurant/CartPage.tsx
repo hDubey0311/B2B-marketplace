@@ -51,6 +51,30 @@ export function CartPage() {
         (g.min_order_cents > 0 && g.subtotal_cents < g.min_order_cents),
     );
 
+  const readyCount = groups.filter(
+    (g) =>
+      (g.blocking_issues?.length ?? 0) === 0 &&
+      (g.min_order_cents <= 0 || g.subtotal_cents >= g.min_order_cents),
+  ).length;
+
+  const totalSavingsCents = groups.reduce(
+    (sum, g) =>
+      sum +
+      g.items.reduce((s, item) => {
+        if (typeof item.savings_cents === 'number' && item.savings_cents > 0) {
+          return s + item.savings_cents;
+        }
+        if (
+          typeof item.base_price_cents === 'number' &&
+          item.base_price_cents > item.unit_price_cents
+        ) {
+          return s + (item.base_price_cents - item.unit_price_cents) * item.qty;
+        }
+        return s;
+      }, 0),
+    0,
+  );
+
   const handleQty = async (productId: number, nextQty: number) => {
     try {
       if (nextQty <= 0) {
@@ -160,7 +184,7 @@ export function CartPage() {
   }
 
   return (
-    <div>
+    <div className={groups.length > 0 ? 'pb-24 lg:pb-0' : ''}>
       <PageHeader
         eyebrow="Smart Cart"
         title="Multi-supplier checkout"
@@ -214,12 +238,29 @@ export function CartPage() {
                   <div className="border-b border-[#E4DFD5] bg-[#FAF8F4] p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <Link
-                          to={`/suppliers/${group.supplier_id}`}
-                          className="font-display text-xl font-semibold text-[#1B241E] hover:text-[#1F5C42]"
-                        >
-                          {group.supplier_name}
-                        </Link>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            to={`/suppliers/${group.supplier_id}`}
+                            className="font-display text-xl font-semibold text-[#1B241E] hover:text-[#1F5C42]"
+                          >
+                            {group.supplier_name}
+                          </Link>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                              moqMet
+                                ? 'bg-[#E8F1EC] text-[#1F5C42]'
+                                : 'bg-[#FAF2DB] text-[#876207]'
+                            }`}
+                          >
+                            {moqMet ? (
+                              <>
+                                <CheckCircle2 className="h-3 w-3 shrink-0" /> MOQ met
+                              </>
+                            ) : (
+                              `Needs ${formatMoney(moqRemaining)}`
+                            )}
+                          </span>
+                        </div>
                         {group.city && (
                           <p className="text-xs text-[#5A655D]">
                             {group.city}, {group.state}
@@ -239,7 +280,8 @@ export function CartPage() {
                       {group.min_order_cents > 0 && (
                         <div>
                           <div className="mb-1 flex justify-between text-xs">
-                            <span className={moqMet ? 'font-semibold text-[#1F5C42]' : 'font-semibold text-[#B8860B]'}>
+                            <span className={`inline-flex items-center gap-1 font-semibold ${moqMet ? 'text-[#1F5C42]' : 'text-[#B8860B]'}`}>
+                              {moqMet && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1F5C42]" />}
                               {moqMet ? 'Minimum order met' : `Add ${formatMoney(moqRemaining)} to meet MOQ`}
                             </span>
                             <span className="tabular-nums text-[#5A655D]">
@@ -252,6 +294,14 @@ export function CartPage() {
                             tone={moqMet ? 'herb' : 'saffron'}
                             label={`MOQ progress for ${group.supplier_name}`}
                           />
+                          {!moqMet && (
+                            <Link
+                              to={`/suppliers/${group.supplier_id}`}
+                              className="mt-1.5 inline-block text-xs font-semibold text-[#1F5C42] hover:underline"
+                            >
+                              Browse supplier →
+                            </Link>
+                          )}
                         </div>
                       )}
 
@@ -259,7 +309,11 @@ export function CartPage() {
                         <div>
                           <div className="mb-1 flex justify-between text-xs">
                             <span className="inline-flex items-center gap-1 font-medium text-[#1B241E]">
-                              <Truck className="h-3.5 w-3.5 text-[#1F5C42]" />
+                              {freeMet ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1F5C42]" />
+                              ) : (
+                                <Truck className="h-3.5 w-3.5 shrink-0 text-[#1F5C42]" />
+                              )}
                               {freeMet ? 'Free delivery unlocked!' : `${formatMoney(freeRemaining)} to free delivery`}
                             </span>
                             <span className="tabular-nums text-[#5A655D]">{formatMoney(freeThresh, true)}+</span>
@@ -374,11 +428,14 @@ export function CartPage() {
           </div>
 
           {/* Checkout Panel */}
-          <aside className="lg:col-span-4">
+          <aside id="cart-checkout-panel" className="scroll-mt-24 lg:col-span-4">
             <form onSubmit={handleCheckout} className="editorial-card sticky top-22 p-5 sm:p-6">
               <h2 className="font-display text-xl font-semibold text-[#1B241E]">Order Summary</h2>
               <p className="mt-0.5 text-xs text-[#5A655D]">
-                Will create <strong>{groups.length}</strong> purchase order{groups.length === 1 ? '' : 's'}
+                Will create <strong>{groups.length}</strong> purchase order{groups.length === 1 ? '' : 's'} ·{' '}
+                <span className={`font-semibold ${readyCount === groups.length ? 'text-[#1F5C42]' : 'text-[#B8860B]'}`}>
+                  {readyCount} of {groups.length} ready for checkout
+                </span>
               </p>
 
               <dl className="mt-5 space-y-2.5 border-y border-[#ECE7DC] py-4 text-sm">
@@ -386,6 +443,12 @@ export function CartPage() {
                   <dt className="text-[#5A655D]">Subtotal</dt>
                   <dd className="tabular-nums font-medium text-[#1B241E]">{formatMoney(cart?.subtotal_cents)}</dd>
                 </div>
+                {totalSavingsCents > 0 && (
+                  <div className="flex justify-between text-[#1F5C42]">
+                    <dt className="font-medium">Bulk tier savings</dt>
+                    <dd className="tabular-nums font-semibold">−{formatMoney(totalSavingsCents)}</dd>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <dt className="text-[#5A655D]">Estimated tax</dt>
                   <dd className="tabular-nums font-medium text-[#1B241E]">{formatMoney(cart?.tax_cents)}</dd>
@@ -470,6 +533,32 @@ export function CartPage() {
               </p>
             </form>
           </aside>
+        </div>
+      )}
+
+      {/* Mobile Sticky Checkout Bar (div, not section.editorial-card) */}
+      {groups.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E4DFD5] bg-white/95 px-4 py-3 shadow-[0_-8px_24px_-12px_rgba(27,36,30,0.16)] backdrop-blur-md lg:hidden">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-display tabular-nums text-lg leading-tight font-semibold text-[#1B241E]">
+                {formatMoney(cart?.total_cents)}
+              </p>
+              <p className="tabular-nums text-[11px] font-medium text-[#5A655D]">
+                {readyCount}/{groups.length} ready
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                document.getElementById('cart-checkout-panel')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+              }}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1F5C42] px-5 py-2.5 text-sm font-semibold text-[#FAF8F4] shadow-sm transition hover:bg-[#174732] active:scale-[0.98] motion-reduce:active:scale-100"
+            >
+              Checkout <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       )}
     </div>

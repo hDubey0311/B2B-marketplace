@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BadgeCheck, Clock, MapPin, MessageSquare, Search, Truck } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Clock, MapPin, MessageSquare, Search, Truck, X } from 'lucide-react';
 import { api, buildQuery, errorMessage } from '../../lib/api';
 import type { PaginatedResponse, Product, Review, SupplierDetailResponse, SupplierProfile } from '../../types/api';
 import { formatDate, formatDistance, formatMoney } from '../../lib/format';
@@ -47,7 +47,7 @@ export function SuppliersPage() {
         description="Inspect delivery zones, lead times, minimum orders, and verified kitchen reviews before building your order."
       />
 
-      <div className="editorial-card mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="editorial-card mb-6 flex flex-col gap-3 bg-white/95 p-4 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between lg:sticky lg:top-[4.5rem] lg:z-20 lg:shadow-[0_6px_20px_-14px_rgba(27,36,30,0.16)]">
         <div className="relative flex-1 max-w-md">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5A655D]" />
           <input
@@ -56,8 +56,20 @@ export function SuppliersPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by name, specialty, or city…"
             aria-label="Search suppliers"
-            className="w-full rounded-xl border border-[#DDD6C7] bg-[#FAF8F4] py-2 pr-4 pl-10 text-sm focus:border-[#1F5C42] focus:bg-white focus:outline-none"
+            className={`w-full rounded-xl border border-[#DDD6C7] bg-[#FAF8F4] py-2 pl-10 text-sm focus:border-[#1F5C42] focus:bg-white focus:outline-none ${
+              query ? 'pr-9' : 'pr-4'
+            }`}
           />
+          {query && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setQuery('')}
+              className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-[#5A655D] transition hover:bg-[#ECE7DC] hover:text-[#1B241E]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
         <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#1B241E]">
           <input

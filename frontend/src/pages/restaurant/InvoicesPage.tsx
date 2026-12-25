@@ -108,7 +108,7 @@ export function InvoicesPage() {
                         <a
                           href={`/api/invoices/${inv.id}/download?format=html`}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           title="Printable HTML"
                           className="inline-flex items-center gap-1 rounded-lg border border-[#E4DFD5] bg-white px-2 py-1.5 text-xs font-medium hover:border-[#1F5C42]"
                         >

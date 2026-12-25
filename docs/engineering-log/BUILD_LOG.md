@@ -345,3 +345,25 @@
   - `tests/unit` → **`369 passed in 5.58s`**
   - `tests/backend` → **`38 passed`** + `1` transient `scrypt` startup timeout in `test_idempotent_seed_on_second_restart`; targeted rerun passed (**`1 passed in 3.10s`**)
   - Live preview server restarted on port `8000` (`./start.sh`).
+
+---
+
+## 2026-12-25 — M5: Mobbin-Style UI/UX Upgrade (P1–P7)
+
+- **Record ID**: `LOG-010`
+- **Status**: `RESOLVED`
+- **Workflow**: Registered and executed `plan-consultant`, `ui-builder`, `frontend-tester`, `code-reviewer`, `issue-solver`, and `build-logger` from `dev-agent-team`. Direct authenticated Mobbin access was unavailable, so patterns benchmarked Faire, Instacart Business, Choco, Stripe Dashboard, and Toast.
+- **Changes Applied (`15` files under `frontend/src/`)**:
+  - **P1**: [`ui.tsx`](../../frontend/src/components/ui.tsx) (`StatCard` baseline alignment, `ProgressBar` smooth transition), [`index.css`](../../frontend/src/index.css) (`.no-scrollbar`, focus rings, `@layer components` for `.editorial-card`, Tailwind v4 `@utility` for `animate-fade-in` / `animate-sheet-up`), [`Modal.tsx`](../../frontend/src/components/Modal.tsx) (mobile bottom sheet + grab handle + focus save/trap/restore + `onCloseRef`).
+  - **P2**: [`MarketplacePage.tsx`](../../frontend/src/pages/public/MarketplacePage.tsx) (sticky desktop toolbar, `"Search items or SKUs…"` non-clipping mobile placeholder, clear `×`, active filter count badge, single-row category rail, dismissible active filter chips).
+  - **P3**: [`ProductCard.tsx`](../../frontend/src/components/ProductCard.tsx) (`Save X% · From ...` pill, framed artwork divider, un-crowded supplier row, `whitespace-nowrap` `MOQ {n}`, `"{n} in cart"` pill).
+  - **P4**: [`CartPage.tsx`](../../frontend/src/pages/restaurant/CartPage.tsx) (MOQ readiness pills, `CheckCircle2` on met meters, `"Browse supplier →"` gap link, readiness count & `Bulk tier savings` row, sticky mobile checkout bar `<div>` preserving `section.editorial-card` count, reduced-motion smooth-scroll guard).
+  - **P5**: [`OrdersPage.tsx`](../../frontend/src/pages/restaurant/OrdersPage.tsx) (connected horizontal fulfillment progress bar with active `ring-4` halo, cancelled order banner, sticky right sidebar, vertical Google Maps route schematic with ETA/distance pill & `delivery_instructions`, `rel="noopener noreferrer"`).
+  - **P6**: [`Charts.tsx`](../../frontend/src/components/Charts.tsx) (right-edge label spacing, separate `hoveredIdx`/`focusedIdx`, `focus-visible` stroke, `Escape` dismissal, `aria-describedby` tooltip, top-edge flip for tall bars), [`SupplierDashboardPage.tsx`](../../frontend/src/pages/supplier/SupplierDashboardPage.tsx) (`lg:col-span-8`/`lg:col-span-4` split eliminating `Recent Orders` clipping), [`AdminAnalyticsPage.tsx`](../../frontend/src/pages/admin/AdminAnalyticsPage.tsx) (`Unrated` text instead of `0.0` hollow stars).
+  - **P7**: [`LandingPage.tsx`](../../frontend/src/pages/public/LandingPage.tsx) (inline `BadgeCheck` bound to final word via `whitespace-nowrap`), [`SupplierOrdersPage.tsx`](../../frontend/src/pages/supplier/SupplierOrdersPage.tsx) (single-row mobile status tabs), [`Layout.tsx`](../../frontend/src/components/Layout.tsx) (40px mobile tap targets, drawer `Escape` + scroll lock, `motion-reduce:active:scale-100`), [`SuppliersPage.tsx`](../../frontend/src/pages/public/SuppliersPage.tsx) (sticky desktop bar + clear button), [`InvoicesPage.tsx`](../../frontend/src/pages/restaurant/InvoicesPage.tsx) (`rel="noopener noreferrer"`).
+- **Verification Results**:
+  - `npx tsc --noEmit && npm run build` → exit `0`, zero warnings (`index-D9xL6nBL.js` `467.78 kB`, `index-DJMgD4nl.css` `47.62 kB`, `4.58s`).
+  - `code-reviewer` re-review → **`APPROVE WITH COMMENTS`** (`0` Critical, `0` High, `0` Medium; all `5` prior Medium findings resolved).
+  - `frontend-tester` full Playwright E2E → **`20 passed in 76.41s`** (`0` runtime/console/page/asset errors).
+  - Follow-up mobile polish fixes (`MarketplacePage.tsx` placeholder + `LandingPage.tsx` final-word `BadgeCheck` wrap): `test_tier1_discovery.py` **`4 passed in 9.80s`**, `test_responsive_a11y_runtime.py` **`7 passed in 27.87s`**, both mobile screenshot crops visually verified clean.
+

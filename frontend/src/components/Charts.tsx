@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import { formatMoney } from '../lib/format';
 
 export interface RevenuePoint {
@@ -17,6 +18,10 @@ export function RevenueBarChart({
   barColor?: string;
   emptyText?: string;
 }) {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [focusedIdx, setFocusedIdx] = useState<number | null>(null);
+  const tooltipId = useId();
+
   if (!data.length) {
     return (
       <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-[#E4DFD5] bg-[#FAF8F4] text-sm text-[#5A655D]">
@@ -39,82 +44,152 @@ export function RevenueBarChart({
   const yTicks = [0, 0.5, 1];
   const labelStep = data.length > 10 ? Math.ceil(data.length / 8) : 1;
 
+  const activeIdx = hoveredIdx ?? focusedIdx;
+  const activePoint = activeIdx !== null ? data[activeIdx] : null;
+  const activeCenterPct =
+    activeIdx !== null ? ((padLeft + activeIdx * slotW + slotW / 2) / width) * 100 : 50;
+  const clampedLeftPct = Math.min(84, Math.max(16, activeCenterPct));
+  const activeTopPct =
+    activePoint && activePoint.valueCents > 0
+      ? ((padTop + plotH - Math.max(4, (activePoint.valueCents / maxVal) * plotH)) / height) * 100
+      : ((padTop + plotH - 2) / height) * 100;
+  const placeBelow = activeTopPct < 30;
+
   return (
     <div className="w-full overflow-x-auto">
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="h-auto w-full min-w-[440px]"
-        role="img"
-        aria-label="Revenue bar chart"
+      <div
+        className="relative min-w-[440px]"
+        onMouseLeave={() => setHoveredIdx(null)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            setHoveredIdx(null);
+            setFocusedIdx(null);
+          }
+        }}
       >
-        {yTicks.map((t) => {
-          const y = padTop + plotH * (1 - t);
-          return (
-            <g key={t}>
-              <line
-                x1={padLeft}
-                x2={width - padRight}
-                y1={y}
-                y2={y}
-                stroke={t === 0 ? '#CFC7B8' : '#ECE7DC'}
-                strokeDasharray={t === 0 ? undefined : '4 4'}
-              />
-              <text
-                x={padLeft - 8}
-                y={y + 4}
-                textAnchor="end"
-                fontSize="11"
-                fill="#5A655D"
-                className="tabular-nums"
-              >
-                {formatMoney(Math.round(maxVal * t), true)}
-              </text>
-            </g>
-          );
-        })}
-
-        {data.map((d, i) => {
-          const hasValue = d.valueCents > 0;
-          const barH = hasValue ? Math.max(4, (d.valueCents / maxVal) * plotH) : 2;
-          const x = padLeft + i * slotW + (slotW - barW) / 2;
-          const y = padTop + plotH - barH;
-          const isLast = i === data.length - 1;
-          const showLabel =
-            labelStep === 1 ||
-            isLast ||
-            (i % labelStep === 0 && data.length - 1 - i >= Math.ceil(labelStep / 2));
-          return (
-            <g key={`${d.label}-${i}`}>
-              <rect
-                x={x}
-                y={y}
-                width={barW}
-                height={barH}
-                rx={barRadius}
-                fill={hasValue ? barColor : '#E4DFD5'}
-                opacity={hasValue ? 0.92 : 0.8}
-              >
-                <title>
-                  {d.label}: {formatMoney(d.valueCents)}
-                  {typeof d.count === 'number' ? ` (${d.count} orders)` : ''}
-                </title>
-              </rect>
-              {showLabel && (
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="h-auto w-full"
+          role="img"
+          aria-label="Revenue bar chart"
+        >
+          {yTicks.map((t) => {
+            const y = padTop + plotH * (1 - t);
+            return (
+              <g key={t}>
+                <line
+                  x1={padLeft}
+                  x2={width - padRight}
+                  y1={y}
+                  y2={y}
+                  stroke={t === 0 ? '#CFC7B8' : '#ECE7DC'}
+                  strokeDasharray={t === 0 ? undefined : '4 4'}
+                />
                 <text
-                  x={x + barW / 2}
-                  y={height - 12}
-                  textAnchor="middle"
+                  x={padLeft - 8}
+                  y={y + 4}
+                  textAnchor="end"
                   fontSize="11"
                   fill="#5A655D"
                   className="tabular-nums"
                 >
-                  {d.label.length > 9 ? d.label.slice(-5) : d.label}
+                  {formatMoney(Math.round(maxVal * t), true)}
                 </text>
-              )}
-            </g>
-          );
-        })}
-      </svg>
+              </g>
+            );
+          })}
+
+          {data.map((d, i) => {
+            const hasValue = d.valueCents > 0;
+            const barH = hasValue ? Math.max(4, (d.valueCents / maxVal) * plotH) : 2;
+            const x = padLeft + i * slotW + (slotW - barW) / 2;
+            const y = padTop + plotH - barH;
+            const isLast = i === data.length - 1;
+            const showLabel =
+              labelStep === 1 ||
+              isLast ||
+              (i % labelStep === 0 && data.length - 1 - i >= labelStep);
+            const isActive = activeIdx === i;
+            const opacity =
+              activeIdx !== null
+                ? isActive
+                  ? 0.96
+                  : 0.42
+                : hasValue
+                  ? 0.92
+                  : 0.8;
+
+            return (
+              <g key={`${d.label}-${i}`}>
+                <rect
+                  x={x}
+                  y={y}
+                  width={barW}
+                  height={barH}
+                  rx={barRadius}
+                  fill={hasValue ? barColor : '#E4DFD5'}
+                  opacity={opacity}
+                  tabIndex={0}
+                  aria-describedby={isActive ? tooltipId : undefined}
+                  onMouseEnter={() => setHoveredIdx(i)}
+                  onMouseLeave={() => setHoveredIdx((prev) => (prev === i ? null : prev))}
+                  onFocus={() => setFocusedIdx(i)}
+                  onBlur={() => setFocusedIdx((prev) => (prev === i ? null : prev))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      setHoveredIdx(null);
+                      setFocusedIdx(null);
+                    }
+                  }}
+                  className="cursor-pointer transition-opacity duration-150 focus-visible:stroke-[#1B241E] focus-visible:stroke-2"
+                >
+                  <title>
+                    {d.label}: {formatMoney(d.valueCents)}
+                    {typeof d.count === 'number' ? ` (${d.count} orders)` : ''}
+                  </title>
+                </rect>
+                {showLabel && (
+                  <text
+                    x={x + barW / 2}
+                    y={height - 12}
+                    textAnchor="middle"
+                    fontSize="11"
+                    fill={isActive ? '#1B241E' : '#5A655D'}
+                    fontWeight={isActive ? 600 : 400}
+                    className="tabular-nums"
+                  >
+                    {d.label.length > 9 ? d.label.slice(-5) : d.label}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+
+        {activePoint && (
+          <div
+            id={tooltipId}
+            role="tooltip"
+            className={`pointer-events-none absolute z-10 -translate-x-1/2 rounded-xl bg-[#1B241E] px-3 py-2 text-xs text-[#FAF8F4] shadow-lg transition-all duration-100 ${
+              placeBelow ? '' : '-translate-y-full'
+            }`}
+            style={{
+              left: `${clampedLeftPct}%`,
+              top: placeBelow ? `${activeTopPct + 4}%` : `${activeTopPct - 2}%`,
+            }}
+          >
+            <p className="font-medium text-[#D8D1C2] whitespace-nowrap">{activePoint.label}</p>
+            <p className="tabular-nums mt-0.5 font-semibold whitespace-nowrap">
+              {formatMoney(activePoint.valueCents)}
+            </p>
+            {typeof activePoint.count === 'number' && (
+              <p className="tabular-nums text-[11px] text-[#DCE8E0] whitespace-nowrap">
+                {activePoint.count} order{activePoint.count === 1 ? '' : 's'}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -90,7 +90,7 @@ export function OrdersPage() {
         }
       />
 
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="no-scrollbar mb-5 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap">
         {ORDER_TABS.map((t) => (
           <button
             key={t.key || 'all'}
@@ -99,7 +99,7 @@ export function OrdersPage() {
               setStatusFilter(t.key);
               setPage(1);
             }}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+            className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
               statusFilter === t.key
                 ? 'border-[#1F5C42] bg-[#1F5C42] text-[#FAF8F4]'
                 : 'border-[#E4DFD5] bg-white text-[#5A655D] hover:text-[#1B241E]'
@@ -391,29 +391,81 @@ export function OrderDetailPage() {
         }
       />
 
-      {/* Visual Status Stepper */}
-      {order.status !== 'cancelled' && (
-        <div className="editorial-card mb-6 p-5">
-          <div className="grid grid-cols-5 gap-2">
-            {TIMELINE_STEPS.map((step, idx) => {
-              const done = idx <= currentStepIdx;
-              return (
-                <div key={step} className="flex flex-col items-center text-center">
-                  <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold transition ${
-                      done
-                        ? 'border-[#1F5C42] bg-[#1F5C42] text-white'
-                        : 'border-[#DDD6C7] bg-[#FAF8F4] text-[#869087]'
-                    }`}
-                  >
-                    {done ? <CheckCircle2 className="h-4 w-4" /> : idx + 1}
+      {/* Visual Status Stepper or Cancelled Banner */}
+      {order.status === 'cancelled' ? (
+        <div
+          role="status"
+          className="mb-6 flex items-start gap-3.5 rounded-2xl border border-[#E6C0BA] bg-[#FDF6F5] p-4 sm:p-5"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F7E8E6] text-[#B33A2B]">
+            <XCircle className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="font-display text-lg font-semibold text-[#8F2D22]">Order Cancelled</h2>
+            {order.cancel_reason && (
+              <p className="mt-1 text-sm font-medium text-[#6B4A45]">{order.cancel_reason}</p>
+            )}
+            <p className="mt-1 text-xs text-[#6B4A45]">
+              Reserved stock restored and any unpaid invoice voided.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="editorial-card mb-6 p-4 sm:p-5">
+          <div className="relative">
+            {/* Horizontal connecting track */}
+            <div
+              className="pointer-events-none absolute top-[14px] right-[10%] left-[10%] h-0.5 rounded-full bg-[#E4DFD5] sm:top-4"
+              aria-hidden="true"
+            >
+              <div
+                className="h-full rounded-full bg-[#1F5C42] transition-all duration-500 ease-out"
+                style={{
+                  width: `${
+                    currentStepIdx > 0
+                      ? Math.min(100, (currentStepIdx / (TIMELINE_STEPS.length - 1)) * 100)
+                      : 0
+                  }%`,
+                }}
+              />
+            </div>
+
+            <div className="relative grid grid-cols-5 gap-1 sm:gap-2">
+              {TIMELINE_STEPS.map((step, idx) => {
+                const isCompleted = idx < currentStepIdx;
+                const isActive = idx === currentStepIdx;
+                return (
+                  <div key={step} className="flex flex-col items-center text-center">
+                    <div
+                      className={`flex h-7 w-7 items-center justify-center rounded-full border text-[10px] font-bold transition sm:h-8 sm:w-8 sm:text-xs ${
+                        isCompleted
+                          ? 'border-[#1F5C42] bg-[#1F5C42] text-white'
+                          : isActive
+                            ? 'border-[#1F5C42] bg-[#1F5C42] text-white ring-4 ring-[#1F5C42]/20'
+                            : 'border-[#DDD6C7] bg-[#FAF8F4] text-[#869087]'
+                      }`}
+                    >
+                      {isCompleted || isActive ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      ) : (
+                        idx + 1
+                      )}
+                    </div>
+                    <span
+                      className={`mt-1.5 text-[10px] font-medium capitalize sm:text-[11px] ${
+                        isActive
+                          ? 'font-semibold text-[#1F5C42]'
+                          : isCompleted
+                            ? 'text-[#1B241E]'
+                            : 'text-[#869087]'
+                      }`}
+                    >
+                      {step}
+                    </span>
                   </div>
-                  <span className={`mt-1.5 text-[11px] font-medium capitalize ${done ? 'text-[#1B241E]' : 'text-[#869087]'}`}>
-                    {step}
-                  </span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
@@ -585,7 +637,8 @@ export function OrderDetailPage() {
         </div>
 
         {/* Right: Invoice & Delivery */}
-        <aside className="space-y-5 lg:col-span-4">
+        <aside className="lg:col-span-4">
+          <div className="space-y-5 lg:sticky lg:top-22">
           {order.invoice && (
             <section className="editorial-card p-5">
               <div className="flex items-start justify-between gap-2">
@@ -631,7 +684,7 @@ export function OrderDetailPage() {
                 <a
                   href={`/api/invoices/${order.invoice.id}/download?format=html`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] px-3 py-2 text-xs font-medium text-[#1B241E] hover:border-[#1F5C42]"
                 >
                   <Download className="h-3.5 w-3.5" /> HTML
@@ -686,32 +739,57 @@ export function OrderDetailPage() {
                 <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.1em] text-[#5A655D] uppercase">
                   <Navigation className="h-3.5 w-3.5 text-[#1F5C42]" /> Google Maps Route
                 </h3>
-                <span className="rounded-full bg-[#EEF5F1] px-2.5 py-0.5 text-[10px] font-semibold text-[#1F5C42]">
+                <span className="rounded-full bg-[#E8F1EC] px-2.5 py-0.5 text-[10px] font-semibold text-[#1F5C42]">
                   {navInfo.live_traffic_enabled ? 'Live Traffic' : 'Route Link'}
                 </span>
               </div>
 
-              <dl className="mt-3 space-y-2 text-xs">
-                <div>
-                  <dt className="text-[#5A655D]">From (Supplier)</dt>
-                  <dd className="mt-0.5 font-medium text-[#1B241E]">{navInfo.origin.label}</dd>
+              {/* ETA + Distance Pill */}
+              <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#D4E4DA] bg-[#E8F1EC]/75 px-3 py-1 text-xs font-semibold text-[#1F5C42]">
+                <Truck className="h-3.5 w-3.5 shrink-0" />
+                <span className="tabular-nums">{navInfo.eta_label}</span>
+                {typeof navInfo.distance_miles === 'number' && (
+                  <>
+                    <span className="text-[#8CA899]" aria-hidden="true">·</span>
+                    <span className="tabular-nums">{navInfo.distance_miles.toFixed(1)} mi</span>
+                  </>
+                )}
+              </div>
+
+              {/* Pure-CSS Vertical Route Schematic */}
+              <div className="mt-4 flex gap-3 text-xs">
+                <div className="flex flex-col items-center pt-1" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#1F5C42] ring-4 ring-[#E8F1EC]" />
+                  <span className="my-1 w-0 flex-1 border-l-2 border-dashed border-[#CFC7B8] min-h-[24px]" />
+                  <MapPin className="h-4 w-4 shrink-0 text-[#C45A2C]" />
                 </div>
-                <div>
-                  <dt className="text-[#5A655D]">To (Restaurant)</dt>
-                  <dd className="mt-0.5 font-medium text-[#1B241E]">{navInfo.destination.label}</dd>
+                <dl className="min-w-0 flex-1 space-y-3">
+                  <div>
+                    <dt className="text-[11px] font-medium text-[#5A655D]">From (Supplier)</dt>
+                    <dd className="mt-0.5 font-medium text-[#1B241E]">{navInfo.origin.label}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-medium text-[#5A655D]">To (Restaurant)</dt>
+                    <dd className="mt-0.5 font-medium text-[#1B241E]">{navInfo.destination.label}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              {navInfo.delivery_instructions && (
+                <div className="mt-3.5 rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] px-3 py-2 text-xs text-[#2C372F]">
+                  <p className="text-[10px] font-semibold tracking-[0.06em] text-[#5A655D] uppercase">
+                    Drop-off instructions
+                  </p>
+                  <p className="mt-0.5 leading-relaxed">{navInfo.delivery_instructions}</p>
                 </div>
-                <div>
-                  <dt className="text-[#5A655D]">Estimated Drive</dt>
-                  <dd className="tabular-nums mt-0.5 font-semibold text-[#1F5C42]">{navInfo.eta_label}</dd>
-                </div>
-              </dl>
+              )}
 
               <div className="mt-4 flex flex-col gap-2">
                 <a
                   href={navInfo.google_maps_directions_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1F5C42] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#174732]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1F5C42] px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#174732] active:scale-[0.98] motion-reduce:active:scale-100 sm:py-2"
                 >
                   <Navigation className="h-3.5 w-3.5" /> Open in Google Maps <ExternalLink className="h-3 w-3" />
                 </a>
@@ -720,14 +798,14 @@ export function OrderDetailPage() {
                     href={navInfo.google_maps_search_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] px-3 py-2 text-xs font-medium text-[#1B241E] hover:border-[#1F5C42]"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] px-3 py-2.5 text-xs font-medium text-[#1B241E] transition hover:border-[#1F5C42] sm:py-2"
                   >
                     <MapPin className="h-3.5 w-3.5" /> Drop-off Pin
                   </a>
                   <button
                     type="button"
                     onClick={() => void copyRouteLink()}
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] px-3 py-2 text-xs font-medium text-[#1B241E] hover:border-[#1F5C42]"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] px-3 py-2.5 text-xs font-medium text-[#1B241E] transition hover:border-[#1F5C42] sm:py-2"
                   >
                     <Copy className="h-3.5 w-3.5" /> Copy Link
                   </button>
@@ -735,6 +813,7 @@ export function OrderDetailPage() {
               </div>
             </section>
           )}
+          </div>
         </aside>
       </div>
 
