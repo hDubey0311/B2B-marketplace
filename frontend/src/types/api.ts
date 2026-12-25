@@ -320,6 +320,32 @@ export interface CheckoutResponse {
   idempotent_replay?: boolean;
 }
 
+export interface OrderNavigationEndpoint {
+  label: string;
+  lat: number | null;
+  lng: number | null;
+  using_live_origin?: boolean;
+}
+
+export interface OrderNavigation {
+  order_id: number;
+  po_number: string;
+  status: OrderStatus;
+  supplier_name: string;
+  restaurant_name: string;
+  requested_delivery_date: string | null;
+  delivery_instructions: string;
+  origin: OrderNavigationEndpoint;
+  destination: OrderNavigationEndpoint;
+  distance_miles: number;
+  duration_minutes: number;
+  eta_label: string;
+  provider: 'google_maps_routes' | 'google_maps_links_local' | string;
+  live_traffic_enabled: boolean;
+  google_maps_directions_url: string;
+  google_maps_search_url: string;
+}
+
 export interface RfqItem {
   id?: number;
   rfq_id?: number;

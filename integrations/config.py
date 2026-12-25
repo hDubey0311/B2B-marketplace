@@ -106,6 +106,7 @@ class IntegrationConfig:
     resend_from_email: str = "orders@pantrybridge.local"
     enable_live_geocoding: bool = False
     nominatim_user_agent: str = "PantryBridge/1.0"
+    google_maps_api_key: str | None = field(default=None, repr=False)
     s3_bucket: str | None = None
 
     @classmethod
@@ -168,5 +169,6 @@ class IntegrationConfig:
                 os.environ.get("ENABLE_LIVE_GEOCODING"), default=False
             ),
             nominatim_user_agent=user_agent,
+            google_maps_api_key=_clean_optional(os.environ.get("GOOGLE_MAPS_API_KEY")),
             s3_bucket=_clean_optional(os.environ.get("S3_BUCKET")),
         )

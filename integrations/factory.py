@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .config import IntegrationConfig
 from .email import EmailAdapter, ResendEmailAdapter, SandboxOutboxEmailAdapter
@@ -11,6 +11,7 @@ from .geocoding import (
     LocalGeocodingAdapter,
     NominatimGeocodingAdapter,
 )
+from .navigation import GoogleMapsNavigationAdapter, NavigationAdapter
 from .payments import MockPaymentAdapter, PaymentAdapter, StripePaymentAdapter
 from .storage import LocalStorageAdapter, S3StorageAdapter, StorageAdapter
 
@@ -24,6 +25,7 @@ class IntegrationBundle:
     email: EmailAdapter
     geocoding: GeocodingAdapter
     storage: StorageAdapter
+    navigation: NavigationAdapter = field(default_factory=GoogleMapsNavigationAdapter)
 
 
 def get_integrations(config: IntegrationConfig | None = None) -> IntegrationBundle:
@@ -69,10 +71,15 @@ def get_integrations(config: IntegrationConfig | None = None) -> IntegrationBund
     else:
         storage = LocalStorageAdapter(storage_dir=cfg.storage_dir)
 
+    navigation: NavigationAdapter = GoogleMapsNavigationAdapter(
+        api_key=cfg.google_maps_api_key if not cfg.sandbox_mode else None,
+    )
+
     return IntegrationBundle(
         config=cfg,
         payments=payments,
         email=email,
         geocoding=geocoding,
         storage=storage,
+        navigation=navigation,
     )

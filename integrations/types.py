@@ -99,3 +99,23 @@ class StorageObject:
     content_type: str
     provider: str
     url: str | None = None
+
+
+@dataclass(frozen=True)
+class NavigationRoute:
+    """Driving route metadata and official Google Maps deep links for an order delivery."""
+
+    origin_label: str
+    destination_label: str
+    origin_lat: float | None
+    origin_lng: float | None
+    destination_lat: float | None
+    destination_lng: float | None
+    distance_miles: float
+    duration_minutes: int
+    eta_label: str
+    provider: str
+    live_traffic_enabled: bool
+    google_maps_directions_url: str
+    google_maps_search_url: str
+

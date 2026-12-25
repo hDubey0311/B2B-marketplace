@@ -152,3 +152,47 @@ def test_reorder_populates_cart_and_skips_inactive_product(
 
     assert rest.delete("/api/cart").status == 200
     assert sup.delete(f"/api/suppliers/me/products/{p_a['id']}").status == 200
+
+
+def test_order_navigation_google_maps_endpoint_and_rbac(
+    client: ApiClient,
+    logged_in_clients: dict[str, ApiClient],
+) -> None:
+    rest1 = logged_in_clients["rest_solstice"]
+    rest2 = logged_in_clients["rest_olive"]
+    sup1 = logged_in_clients["sup_valley"]
+    sup2 = logged_in_clients["sup_harbor"]
+    admin = logged_in_clients["admin"]
+
+    orders = rest1.get("/api/orders?page_size=50").json()["items"]
+    vc_order = next(o for o in orders if "Valley Crest" in o["supplier_snapshot_name"])
+    oid = vc_order["id"]
+
+    # Auth & IDOR guards
+    assert client.get(f"/api/orders/{oid}/navigation").status == 401
+    assert rest2.get(f"/api/orders/{oid}/navigation").status == 403
+    assert sup2.get(f"/api/orders/{oid}/navigation").status == 403
+
+    # Partial origin coordinate rejected
+    partial = sup1.get(f"/api/orders/{oid}/navigation?origin_lat=37.78")
+    assert partial.status == 422
+
+    # Owning restaurant, supplier, and admin succeed
+    for authed in (rest1, sup1, admin):
+        res = authed.get(f"/api/orders/{oid}/navigation")
+        assert res.status == 200
+        body = res.json()
+        assert body["order_id"] == oid
+        assert body["google_maps_directions_url"].startswith("https://www.google.com/maps/dir/?api=1")
+        assert body["google_maps_search_url"].startswith("https://www.google.com/maps/search/?api=1")
+        assert body["distance_miles"] > 0
+        assert body["duration_minutes"] > 0
+        assert body["origin"]["using_live_origin"] is False
+
+    # Live GPS origin override
+    live = sup1.get(f"/api/orders/{oid}/navigation?origin_lat=37.78&origin_lng=-122.41")
+    assert live.status == 200
+    live_body = live.json()
+    assert live_body["origin"]["using_live_origin"] is True
+    assert "37.780000,-122.410000" in live_body["origin"]["label"]
+

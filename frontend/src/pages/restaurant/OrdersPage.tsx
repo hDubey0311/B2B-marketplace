@@ -3,16 +3,20 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   CheckCircle2,
+  Copy,
   CreditCard,
   Download,
+  ExternalLink,
+  MapPin,
   MessageSquare,
+  Navigation,
   RotateCcw,
   Star,
   Truck,
   XCircle,
 } from 'lucide-react';
 import { api, buildQuery, errorMessage } from '../../lib/api';
-import type { OrderStatus, PaginatedResponse, PurchaseOrder } from '../../types/api';
+import type { OrderNavigation, OrderStatus, PaginatedResponse, PurchaseOrder } from '../../types/api';
 import { formatDate, formatDateTime, formatMoney } from '../../lib/format';
 import {
   EmptyState,
@@ -192,6 +196,7 @@ export function OrderDetailPage() {
   const navigate = useNavigate();
 
   const [order, setOrder] = useState<PurchaseOrder | null>(null);
+  const [navInfo, setNavInfo] = useState<OrderNavigation | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -215,12 +220,29 @@ export function OrderDetailPage() {
     try {
       const data = await api.get<PurchaseOrder>(`/orders/${id}`);
       setOrder(data);
+      try {
+        const nav = await api.get<OrderNavigation>(`/orders/${id}/navigation`);
+        setNavInfo(nav);
+      } catch (navErr) {
+        console.warn('Order navigation route unavailable:', navErr);
+        setNavInfo(null);
+      }
     } catch (err) {
       setError(errorMessage(err));
     } finally {
       setLoading(false);
     }
   }, [id]);
+
+  const copyRouteLink = async () => {
+    if (!navInfo) return;
+    try {
+      await navigator.clipboard.writeText(navInfo.google_maps_directions_url);
+      toast.success('Route link copied', 'Share with your driver to launch Google Maps navigation.');
+    } catch {
+      toast.error('Copy failed', 'Open the Google Maps link directly and copy from the address bar.');
+    }
+  };
 
   useEffect(() => {
     void load();
@@ -657,6 +679,62 @@ export function OrderDetailPage() {
               )}
             </dl>
           </section>
+
+          {navInfo && (
+            <section className="editorial-card p-5 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.1em] text-[#5A655D] uppercase">
+                  <Navigation className="h-3.5 w-3.5 text-[#1F5C42]" /> Google Maps Route
+                </h3>
+                <span className="rounded-full bg-[#EEF5F1] px-2.5 py-0.5 text-[10px] font-semibold text-[#1F5C42]">
+                  {navInfo.live_traffic_enabled ? 'Live Traffic' : 'Route Link'}
+                </span>
+              </div>
+
+              <dl className="mt-3 space-y-2 text-xs">
+                <div>
+                  <dt className="text-[#5A655D]">From (Supplier)</dt>
+                  <dd className="mt-0.5 font-medium text-[#1B241E]">{navInfo.origin.label}</dd>
+                </div>
+                <div>
+                  <dt className="text-[#5A655D]">To (Restaurant)</dt>
+                  <dd className="mt-0.5 font-medium text-[#1B241E]">{navInfo.destination.label}</dd>
+                </div>
+                <div>
+                  <dt className="text-[#5A655D]">Estimated Drive</dt>
+                  <dd className="tabular-nums mt-0.5 font-semibold text-[#1F5C42]">{navInfo.eta_label}</dd>
+                </div>
+              </dl>
+
+              <div className="mt-4 flex flex-col gap-2">
+                <a
+                  href={navInfo.google_maps_directions_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1F5C42] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#174732]"
+                >
+                  <Navigation className="h-3.5 w-3.5" /> Open in Google Maps <ExternalLink className="h-3 w-3" />
+                </a>
+                <div className="grid grid-cols-2 gap-2">
+                  <a
+                    href={navInfo.google_maps_search_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] px-3 py-2 text-xs font-medium text-[#1B241E] hover:border-[#1F5C42]"
+                  >
+                    <MapPin className="h-3.5 w-3.5" /> Drop-off Pin
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void copyRouteLink()}
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] px-3 py-2 text-xs font-medium text-[#1B241E] hover:border-[#1F5C42]"
+                  >
+                    <Copy className="h-3.5 w-3.5" /> Copy Link
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
         </aside>
       </div>
 
