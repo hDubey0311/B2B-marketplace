@@ -1,0 +1,9 @@
+{
+  "@@locale": "hi",
+  "appTitle": "पैंट्रीब्रिज सप्लायर व ड्राइवर",
+  "managerMode": "मैनेजर मोड",
+  "driverMode": "ड्राइवर मोड",
+  "navigateToDock": "किचन डॉक पर नेविगेट करें",
+  "verifyHandover": "OTP जांचें और पूरा करें",
+  "collectCod": "COD / बकाया लें"
+}

@@ -1,0 +1,9 @@
+{
+  "@@locale": "en",
+  "appTitle": "PantryBridge Supplier & Driver",
+  "managerMode": "Manager Mode",
+  "driverMode": "Driver Mode",
+  "navigateToDock": "Navigate to Kitchen Dock",
+  "verifyHandover": "Verify OTP & Complete",
+  "collectCod": "Collect COD / Balance"
+}

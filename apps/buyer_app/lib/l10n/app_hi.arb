@@ -1,0 +1,11 @@
+{
+  "@@locale": "hi",
+  "appTitle": "पैंट्रीब्रिज बायर",
+  "shopTab": "खरीदारी",
+  "ordersTab": "ऑर्डर",
+  "creditTab": "क्रेडिट",
+  "compareSellers": "विक्रेताओं की तुलना करें",
+  "navigateToPickup": "सप्लायर पिकअप पर नेविगेट करें",
+  "signInPhone": "फोन OTP से साइन इन करें",
+  "pickupOtpLabel": "पिकअप / डिलीवरी OTP"
+}

@@ -1,0 +1,29 @@
+# Python / Backend
+__pycache__/
+*.pyc
+.venv/
+venv/
+vendor/
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Web
+node_modules/
+apps/web/dist/
+*.log
+
+# Flutter / Mobile builds
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.apk
+*.aab
+
+# Secrets & OS
+.env
+.env.*
+.DS_Store

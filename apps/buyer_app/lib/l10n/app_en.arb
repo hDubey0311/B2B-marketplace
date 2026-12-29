@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "appTitle": "PantryBridge Buyer",
+  "shopTab": "Shop",
+  "ordersTab": "Orders",
+  "creditTab": "Credit",
+  "compareSellers": "Compare sellers",
+  "navigateToPickup": "Navigate to Supplier Pickup",
+  "signInPhone": "Sign in with Phone OTP",
+  "pickupOtpLabel": "Pickup / Delivery OTP"
+}
